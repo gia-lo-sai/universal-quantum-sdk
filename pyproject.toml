@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "universal-quantum-sdk"
+version = "0.1.0"
+description = "Provider-independent quantum circuit SDK"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Universal Quantum SDK Contributors"}
+]
+dependencies = []
+
+[project.scripts]
+qiskit-sdk = "quantum_sdk.cli.main:main"
+
+[project.optional-dependencies]
+aer = ["qiskit>=2.0", "qiskit-aer>=0.15"]
+ibm = ["qiskit-ibm-runtime>=0.30"]
+dev = ["pytest>=8", "build>=1", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

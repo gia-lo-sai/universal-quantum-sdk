@@ -1,0 +1,51 @@
+# Ambienti Python
+.venv/
+venv/
+env/
+qiskit-env/
+
+# Cache e file compilati
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+htmlcov/
+
+# Configurazioni e segreti
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+certs/
+
+# Backup e dati locali
+backups/
+*.bak
+*.backup
+*.old
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Build e pacchetti generati
+build/
+dist/
+*.egg-info/
+.eggs/
+.wheels/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
