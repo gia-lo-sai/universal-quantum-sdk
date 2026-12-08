@@ -17,6 +17,7 @@ Il core non dipende da Hermes né da servizi quantistici esterni. Le integrazion
 - Modello uniforme dei risultati di esecuzione.
 - CLI per generazione, validazione ed esecuzione dei circuiti.
 - Test automatici per core, CLI e provider.
+- Trasformata di Fourier quantistica (QFT) e QFT inversa.
 
 ## Architettura
 
@@ -28,6 +29,7 @@ src/quantum_sdk/
 ├── providers/
 │   ├── aer/         # Integrazione Qiskit Aer
 │   └── ibm/         # Integrazione IBM Quantum
+├── transforms/     # Trasformazioni quantistiche (QFT)
 ├── serialization/   # Serializzazione JSON
 ├── results/         # Modelli dei risultati
 └── cli/             # Interfaccia a riga di comando
@@ -175,6 +177,40 @@ I test IBM utilizzano mock per simulare il servizio e il sampler. Non richiedono
 - Dipendenze opzionali.
 - Formato JSON per l'interoperabilità.
 - Testabilità tramite mock.
+
+## Convenzione degli indici dei qubit
+
+Lo SDK utilizza una convenzione MSB-first per gli indici dei qubit:
+- `q0` identifica il bit più significativo;
+- gli indici crescono verso il bit meno significativo;
+- gli indici dei gate e delle misurazioni si riferiscono alla
+  numerazione logica dello SDK;
+- i provider traducono gli indici quantistici nella convenzione
+  richiesta dalla piattaforma di esecuzione;
+- `Measurement.classical_bit` rimane esplicito e non viene
+  rimappato automaticamente.
+
+La serializzazione JSON conserva gli indici logici dello SDK,
+senza applicare trasformazioni specifiche dei provider.
+
+## Trasformata di Fourier quantistica (QFT)
+
+Lo SDK include una QFT autonoma, indipendente dai provider.
+
+```python
+from quantum_sdk.transforms import build_qft
+
+qft = build_qft(4)
+qft_inverse = build_qft(4, inverse=True)
+```
+
+La funzione restituisce un `CircuitSpec` senza misurazioni.
+Supporta da 1 a 32 qubit, la QFT inversa e l'opzione per omettere
+gli SWAP finali.
+
+La convenzione considera il qubit 0 come bit più significativo.
+Per formule, endianess, decomposizione e benchmark consultare
+[docs/qft.md](docs/qft.md).
 
 ## Licenza
 

@@ -71,9 +71,8 @@ class TestCircuit(unittest.TestCase):
 
     def test_invalid_qubit_count(self):
         for count in (0, 33, -1, True):
-            with self.subTest(count=count):
-                with self.assertRaises(ValueError):
-                    QuantumCircuit(count)
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                QuantumCircuit(count)
 
     def test_gate_outside_circuit(self):
         with self.assertRaises(ValueError):

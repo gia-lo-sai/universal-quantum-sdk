@@ -1,7 +1,7 @@
 import importlib.util
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 if (
     importlib.util.find_spec("qiskit") is None
@@ -59,7 +59,17 @@ class TestIBMBackend(unittest.TestCase):
             .build()
         )
 
-        result = self.backend.run(circuit, shots=1024)
+        with patch(
+            "qiskit.transpile",
+            side_effect=lambda qc, backend: qc,
+        ) as transpile_mock:
+            result = self.backend.run(circuit, shots=1024)
+
+        transpile_mock.assert_called_once()
+        self.assertIs(
+            transpile_mock.call_args.kwargs["backend"],
+            self.ibm_device,
+        )
 
         self.service_factory.assert_called_once_with(
             channel="ibm_quantum_platform",

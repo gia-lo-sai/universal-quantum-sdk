@@ -239,7 +239,7 @@ def main(argv: list[str] | None = None) -> int:
 
         parser.error("Comando non riconosciuto")
 
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         print(f"ERRORE: {exc}", file=sys.stderr)
         return 2
 

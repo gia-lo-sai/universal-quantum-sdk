@@ -8,6 +8,11 @@ from .measurements import Measurement
 
 @dataclass(frozen=True, slots=True)
 class CircuitSpec:
+    """Specifica provider-independent con indici dei qubit MSB-first.
+
+    q0 identifica il bit più significativo. Gli indici classici
+    delle misurazioni sono indipendenti e definiti esplicitamente.
+    """
     num_qubits: int
     gates: tuple[Gate, ...] = ()
     measurements: tuple[Measurement, ...] = ()

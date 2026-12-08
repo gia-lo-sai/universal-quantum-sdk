@@ -48,10 +48,10 @@ def execution_result_from_dict(data: Mapping[str, Any]) -> ExecutionResult:
         raise ValueError("Invalid serialized object type")
 
     if not isinstance(data["counts"], Mapping):
-        raise ValueError("counts must be a mapping")
+        raise ValueError("counts must be a mapping")  # noqa: TRY004
 
     if not isinstance(data["metadata"], Mapping):
-        raise ValueError("metadata must be a mapping")
+        raise ValueError("metadata must be a mapping")  # noqa: TRY004
 
     return ExecutionResult(
         backend=data["backend"],

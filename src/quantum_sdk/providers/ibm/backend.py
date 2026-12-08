@@ -1,5 +1,4 @@
-from collections.abc import Mapping
-from typing import Callable
+from collections.abc import Callable
 
 from quantum_sdk.backends import Backend
 from quantum_sdk.circuits import CircuitSpec
@@ -21,8 +20,8 @@ class IBMBackend(Backend):
         if not isinstance(backend_name, str) or not backend_name.strip():
             raise ValueError("backend_name must be a non-empty string")
 
-        if token is not None and not token.strip():
-            raise ValueError("token cannot be empty")
+        if token is not None and (not isinstance(token, str) or not token.strip()):
+            raise ValueError("token must be a non-empty string")
 
         self._backend_name = backend_name
         self._token = token
@@ -42,33 +41,47 @@ class IBMBackend(Backend):
         qc = QuantumCircuit(circuit.num_qubits, circuit.num_clbits)
 
         for gate in circuit.gates:
-            q = gate.qubits
+            # SDK MSB-first -> Qiskit little-endian.
+            q = tuple(circuit.num_qubits - 1 - i for i in gate.qubits)
             p = gate.params
 
-            operations = {
-                "I": lambda: qc.id(q[0]),
-                "X": lambda: qc.x(q[0]),
-                "Y": lambda: qc.y(q[0]),
-                "Z": lambda: qc.z(q[0]),
-                "H": lambda: qc.h(q[0]),
-                "S": lambda: qc.s(q[0]),
-                "T": lambda: qc.t(q[0]),
-                "RX": lambda: qc.rx(p[0], q[0]),
-                "RY": lambda: qc.ry(p[0], q[0]),
-                "RZ": lambda: qc.rz(p[0], q[0]),
-                "CX": lambda: qc.cx(q[0], q[1]),
-                "CZ": lambda: qc.cz(q[0], q[1]),
-                "SWAP": lambda: qc.swap(q[0], q[1]),
-                "CCX": lambda: qc.ccx(q[0], q[1], q[2]),
-            }
-
-            operation = operations.get(gate.name)
-            if operation is None:
-                raise ValueError(f"Unsupported gate: {gate.name}")
-            operation()
+            match gate.name:
+                case "I":
+                    qc.id(q[0])
+                case "X":
+                    qc.x(q[0])
+                case "Y":
+                    qc.y(q[0])
+                case "Z":
+                    qc.z(q[0])
+                case "H":
+                    qc.h(q[0])
+                case "S":
+                    qc.s(q[0])
+                case "T":
+                    qc.t(q[0])
+                case "RX":
+                    qc.rx(p[0], q[0])
+                case "RY":
+                    qc.ry(p[0], q[0])
+                case "RZ":
+                    qc.rz(p[0], q[0])
+                case "CX":
+                    qc.cx(q[0], q[1])
+                case "CZ":
+                    qc.cz(q[0], q[1])
+                case "SWAP":
+                    qc.swap(q[0], q[1])
+                case "CCX":
+                    qc.ccx(q[0], q[1], q[2])
+                case _:
+                    raise ValueError(f"Unsupported gate: {gate.name}")
 
         for measurement in circuit.measurements:
-            qc.measure(measurement.qubit, measurement.classical_bit)
+            qc.measure(
+                circuit.num_qubits - 1 - measurement.qubit,
+                measurement.classical_bit,
+            )
 
         return qc
 
@@ -99,7 +112,12 @@ class IBMBackend(Backend):
         backend = service.backend(self._backend_name)
 
         sampler = sampler_factory(mode=backend)
-        job = sampler.run([self._build_circuit(circuit)], shots=shots)
+        from qiskit import transpile
+
+        qiskit_circuit = self._build_circuit(circuit)
+        isa_circuit = transpile(qiskit_circuit, backend=backend)
+
+        job = sampler.run([isa_circuit], shots=shots)
         result = job.result()
 
         data = result[0].data

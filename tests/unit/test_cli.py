@@ -2,8 +2,7 @@
 import json
 import tempfile
 import unittest
-
-from contextlib import redirect_stdout, redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 from unittest.mock import patch, sentinel
@@ -114,24 +113,22 @@ class TestCLI(unittest.TestCase):
                 "IBM_QUANTUM_CHANNEL": "ibm_quantum_platform",
             }
 
-            with patch.dict("os.environ", environment):
-                with patch(
-                    "quantum_sdk.providers.ibm.IBMBackend"
-                ) as backend_class:
-                    with patch(
-                        "quantum_sdk.cli.main.execution_result_to_json",
-                        return_value='{"mock": true}',
-                    ) as serializer:
+            with patch.dict("os.environ", environment), patch(
+                "quantum_sdk.providers.ibm.IBMBackend"
+            ) as backend_class, patch(
+                "quantum_sdk.cli.main.execution_result_to_json",
+                return_value='{"mock": true}',
+            ) as serializer:
 
-                        backend_class.return_value.run.return_value = (
-                            sentinel.result
-                        )
+                backend_class.return_value.run.return_value = (
+                    sentinel.result
+                )
 
-                        code, output, errors = self.invoke([
-                            "run", str(target),
-                            "--backend", "ibm:ibm_fez",
-                            "--shots", "128",
-                        ])
+                code, output, errors = self.invoke([
+                    "run", str(target),
+                    "--backend", "ibm:ibm_fez",
+                    "--shots", "128",
+                ])
 
             self.assertEqual(code, 0)
             self.assertEqual(errors, "")
@@ -158,15 +155,14 @@ class TestCLI(unittest.TestCase):
             with patch.dict(
                 "os.environ",
                 {"IBM_QUANTUM_TOKEN": ""},
-            ):
-                with patch(
-                    "quantum_sdk.providers.ibm.IBMBackend"
-                ) as backend_class:
+            ), patch(
+                "quantum_sdk.providers.ibm.IBMBackend"
+            ) as backend_class:
 
-                    code, _, errors = self.invoke([
-                        "run", str(target),
-                        "--backend", "ibm:ibm_fez",
-                    ])
+                code, _, errors = self.invoke([
+                    "run", str(target),
+                    "--backend", "ibm:ibm_fez",
+                ])
 
             self.assertEqual(code, 2)
             self.assertIn("Credenziali IBM mancanti", errors)
@@ -194,23 +190,21 @@ class TestCLI(unittest.TestCase):
                     "IBM_QUANTUM_TOKEN": "mock-token",
                     "IBM_QUANTUM_INSTANCE": "",
                 },
+            ), patch(
+                "quantum_sdk.providers.ibm.IBMBackend"
+            ) as backend_class, patch(
+                "quantum_sdk.cli.main.execution_result_to_json",
+                return_value="{}",
             ):
-                with patch(
-                    "quantum_sdk.providers.ibm.IBMBackend"
-                ) as backend_class:
-                    with patch(
-                        "quantum_sdk.cli.main.execution_result_to_json",
-                        return_value="{}",
-                    ):
 
-                        backend_class.return_value.run.return_value = (
-                            sentinel.result
-                        )
+                backend_class.return_value.run.return_value = (
+                    sentinel.result
+                )
 
-                        code, _, errors = self.invoke([
-                            "run", str(target),
-                            "--backend", "ibm:ibm_fez",
-                        ])
+                code, _, errors = self.invoke([
+                    "run", str(target),
+                    "--backend", "ibm:ibm_fez",
+                ])
 
             self.assertEqual(code, 0)
             self.assertEqual(errors, "")

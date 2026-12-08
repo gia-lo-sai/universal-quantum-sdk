@@ -1,7 +1,7 @@
 """Primitive gate indipendenti dai provider quantistici."""
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 
 GATE_ARITY = {
     "I": 1, "X": 1, "Y": 1, "Z": 1,

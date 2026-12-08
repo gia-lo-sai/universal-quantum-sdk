@@ -21,13 +21,15 @@ class AerBackend(Backend):
             raise ValueError("Circuit must contain at least one measurement")
 
         # Import lazy: Qiskit è necessario solo durante l'esecuzione.
-        from qiskit import QuantumCircuit as QiskitCircuit, transpile
+        from qiskit import QuantumCircuit as QiskitCircuit
+        from qiskit import transpile
         from qiskit_aer import AerSimulator
 
         qc = QiskitCircuit(circuit.num_qubits, circuit.num_clbits)
 
         for gate in circuit.gates:
-            q = gate.qubits
+            # SDK MSB-first -> Qiskit little-endian.
+            q = tuple(circuit.num_qubits - 1 - i for i in gate.qubits)
             p = gate.params
 
             if gate.name == "I":
@@ -62,7 +64,10 @@ class AerBackend(Backend):
                 raise ValueError(f"Unsupported gate: {gate.name}")
 
         for measurement in circuit.measurements:
-            qc.measure(measurement.qubit, measurement.classical_bit)
+            qc.measure(
+                circuit.num_qubits - 1 - measurement.qubit,
+                measurement.classical_bit,
+            )
 
         simulator = AerSimulator()
         compiled = transpile(qc, simulator)

@@ -6,6 +6,10 @@ from .specification import CircuitSpec
 
 
 class QuantumCircuit:
+    """Builder di circuiti con indici dei qubit MSB-first.
+
+    q0 identifica il qubit più significativo.
+    """
     def __init__(self, num_qubits: int):
         if (isinstance(num_qubits, bool)
                 or not isinstance(num_qubits, int)

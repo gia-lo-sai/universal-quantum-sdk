@@ -58,21 +58,21 @@ def circuit_from_dict(data: Mapping[str, Any]) -> CircuitSpec:
         raise ValueError("Invalid serialized object type")
 
     if not isinstance(data["gates"], list):
-        raise ValueError("gates must be a list")
+        raise ValueError("gates must be a list")  # noqa: TRY004
 
     if not isinstance(data["measurements"], list):
-        raise ValueError("measurements must be a list")
+        raise ValueError("measurements must be a list")  # noqa: TRY004
 
     gates = []
     for item in data["gates"]:
         if not isinstance(item, Mapping):
-            raise ValueError("Each gate must be a mapping")
+            raise ValueError("Each gate must be a mapping")  # noqa: TRY004
         if set(item.keys()) != {"name", "qubits", "params"}:
             raise ValueError("Invalid gate fields")
         if not isinstance(item["qubits"], list):
-            raise ValueError("gate qubits must be a list")
+            raise ValueError("gate qubits must be a list")  # noqa: TRY004
         if not isinstance(item["params"], list):
-            raise ValueError("gate params must be a list")
+            raise ValueError("gate params must be a list")  # noqa: TRY004
 
         gates.append(
             Gate(
@@ -85,7 +85,7 @@ def circuit_from_dict(data: Mapping[str, Any]) -> CircuitSpec:
     measurements = []
     for item in data["measurements"]:
         if not isinstance(item, Mapping):
-            raise ValueError("Each measurement must be a mapping")
+            raise ValueError("Each measurement must be a mapping")  # noqa: TRY004
         if set(item.keys()) != {"qubit", "classical_bit"}:
             raise ValueError("Invalid measurement fields")
 
