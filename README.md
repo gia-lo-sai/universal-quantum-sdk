@@ -212,6 +212,59 @@ La convenzione considera il qubit 0 come bit più significativo.
 Per formule, endianess, decomposizione e benchmark consultare
 [docs/qft.md](docs/qft.md).
 
+## Algoritmo di Grover
+
+Lo SDK include un'implementazione autonoma dell'algoritmo
+quantistico di ricerca di Grover, indipendente dai provider.
+
+```python
+from quantum_sdk.algorithms import Grover
+
+grover = Grover(
+    num_qubits=4,
+    target_states="1011",
+)
+
+circuit = grover.build()
+
+print("Iterazioni ottimali:", grover.optimal_iterations())
+print("Qubit totali:", circuit.num_qubits)
+```
+
+### Funzionalità
+
+- Ricerca di uno o più stati marcati.
+- Calcolo automatico delle iterazioni ottimali.
+- Numero di iterazioni personalizzabile.
+- Costruzione dell'oracolo e del diffusore.
+- Decomposizione dei controlli multipli con porte CCX.
+- Utilizzo di ancille temporanee.
+- Convenzione MSB-first.
+- Esecuzione tramite backend compatibili con lo SDK.
+
+### Esecuzione con Qiskit Aer
+
+```python
+from quantum_sdk.algorithms import Grover
+from quantum_sdk.providers.aer.backend import AerBackend
+
+grover = Grover(4, "1011")
+result = grover.run(AerBackend(), shots=4096)
+
+print(result.counts)
+```
+
+### Installazione
+
+```bash
+python -m pip install -e ".[aer]"
+```
+
+La decomposizione corrente supporta fino a 17 qubit di ricerca,
+rispettando il limite complessivo di 32 qubit dello SDK.
+
+Documentazione tecnica: [docs/grover.md](docs/grover.md)
+
 ## Licenza
 
 MIT
